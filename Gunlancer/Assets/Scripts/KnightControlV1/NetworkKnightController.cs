@@ -32,12 +32,17 @@ public class NetworkKnight : NetworkBehaviour
     public Sprite blueSprite;
     public Sprite redSprite;
 
-    // serverInput on vectors is the last direction that the host told the sprite to move, basically reads player input
-    // lastSentInput is keeping track of the LAST direction input that was sent over, this is preventig repeating the same message over and over again
-  // rb means rigidbody
+    /*
+     * serverInput on vectors is the last direction that the host told the sprite to move, basically reads player input
+     * lastSentInput is keeping track of the LAST direction input that was sent over,
+     * this is preventig repeating the same message over and over again
+     * rb means rigidbody
+     */
+
     Rigidbody2D rb;
     Vector2 serverInput;
     Vector2 lastSentInput;
+
     // grabbing the rigidbody 2D
     void Awake()
     {
@@ -64,8 +69,11 @@ public class NetworkKnight : NetworkBehaviour
             rb.position = start;
         }
     }
-    // this chunk below is now movement communication, IsOwner just confirms who is who so host and joiner inputs are not confused, return is used as a hard stop to prevent one player from moving both as you cant be the owner of both knights due to the ID codes
-    //
+    /* 
+     * this chunk below is now movement communication,
+     * IsOwner just confirms who is who so host and joiner inputs are not confused,
+     * return is used as a hard stop to prevent one player from moving both as you cant be the owner of both knights due to the ID codes
+    */
     void Update()
     {
         if (!IsOwner) return;
@@ -74,8 +82,8 @@ public class NetworkKnight : NetworkBehaviour
         float y = 0f;
         if (Input.GetKey(right)) x += 1f;
         if (Input.GetKey(left)) x -= 1f;
-        if (Input.GetKey(up)) y += 1f;
-        if (Input.GetKey(down)) y -= 1f;
+        if (Input.GetKey(up)) y += 0.5f;
+        if (Input.GetKey(down)) y -= 0.5f;
         Vector2 input = new Vector2(x, y).normalized;
 
         // only sending code if key changes are detected, I hold w for a few seconds it only changes the message when w is RELEASED, reduce bandwith usage
@@ -85,19 +93,22 @@ public class NetworkKnight : NetworkBehaviour
             SubmitInputRpc(input);
         }
     }
-    //Rpc is "remote procedure call" telling netcode to run a function on the host THESE HAVE TO END IN .Rpc
+
+    // Rpc is "remote procedure call" telling netcode to run a function on the host THESE HAVE TO END IN .Rpc
     [Rpc(SendTo.Server)]
     void SubmitInputRpc(Vector2 input)
     {
         serverInput = input;
     }
-    //this is confusing because isometric, i had claude help....this is a host only command, it takes the direction it was told (key presses and what not) then halves the vertical part
-    //that gives it the 2:1 iso view, then multiplies by speed and gives it to the rigidbody
+
+    /* Changed the code so that the input key codes in update control the 1:2 ratio movement 
+     * that gives it the 2:1 iso view, then multiplies by speed and gives it to the rigidbody
+     */
     void FixedUpdate()
     {
         if (!IsServer) return;
 
-        Vector2 velocity = new Vector2(serverInput.x, serverInput.y * 0.5f) * moveSpeed;
+        Vector2 velocity = new Vector2(serverInput.x, serverInput.y) * moveSpeed;
         rb.linearVelocity = isDown ? Vector2.zero : velocity;
     }
 }
