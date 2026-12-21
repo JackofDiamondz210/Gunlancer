@@ -6,6 +6,7 @@ public class Chain : MonoBehaviour
     public KnightController knightA;
     public KnightController knightB;
     public float chainLength = 4f;
+    public float chainHeight = 0.1f;
 
     Rigidbody2D rbA;
     Rigidbody2D rbB;
@@ -50,9 +51,9 @@ public class Chain : MonoBehaviour
 
     void LateUpdate()
     {
-        Vector3 chest = new Vector3(0f, 0.4f, 0f);
+        Vector3 offset = new Vector3(0f, chainHeight, 0f);
         line.positionCount = 2;
-        line.SetPosition(0, knightA.transform.position + chest);
-        line.SetPosition(1, knightB.transform.position + chest);
+        line.SetPosition(0, knightA.transform.position + offset);
+        line.SetPosition(1, knightB.transform.position + offset);
     }
 }
