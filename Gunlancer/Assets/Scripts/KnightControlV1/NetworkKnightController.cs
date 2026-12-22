@@ -64,9 +64,11 @@ public class NetworkKnight : NetworkBehaviour
         // this chunk is the server picking the starting point of the match, rigidbody and network both set to start makes them the same position, then networktransform is what communicates to the other computer what their spawn will be
         if (IsServer)
         {
-            Vector2 start = new Vector2(OwnerClientId == 0 ? -2f : 2f, 0f);
+            Vector3 start = SpawnPoints.Instance != null ? SpawnPoints.Instance.GetSpawn(OwnerClientId) : Vector3.zero;
             transform.position = start;
             rb.position = start;
+            rb.linearVelocity = Vector2.zero;
+            Debug.Log("Knight " + OwnerClientId + " starts at " + start);
         }
     }
     /* 
