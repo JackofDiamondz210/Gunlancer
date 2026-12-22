@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+//line 5 through ~21 is all basic identification and movement to track the mouse
 public class PlayerAimandShoot : NetworkBehaviour
 {
     [SerializeField] private GameObject gun;
@@ -20,24 +20,24 @@ public class PlayerAimandShoot : NetworkBehaviour
 
         float angle = aimAngle.Value;
 
-        // Only the player who owns this knight reads the mouse
+        // simialr to movement, makes it so only the owner can aim their gun
         if (IsOwner && Camera.main != null && Mouse.current != null)
         {
             Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             Vector2 direction = mouseWorld - (Vector2)gun.transform.position;
             angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-            // Share the angle, but only when it changes enough to matter
+            // this shares the angle only when major changes are made to help with packets delivered/latency
             if (Mathf.Abs(Mathf.DeltaAngle(aimAngle.Value, angle)) > 0.5f)
             {
                 aimAngle.Value = angle;
             }
         }
 
-        // Everyone, including the other player's screen, turns the gun to the shared angle
+        // everyone moves guns to shared angles
         gun.transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        // Flip the sprite when aiming left so the gun doesn't look upside down
+        // flips the sprite so the gun doesnt go upside down when moving aim
         if (gunRenderer != null)
         {
             gunRenderer.flipY = Mathf.Abs(angle) > 90f;
