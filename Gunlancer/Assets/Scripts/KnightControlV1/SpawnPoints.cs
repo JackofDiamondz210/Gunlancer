@@ -1,5 +1,7 @@
 using UnityEngine;
-
+/// <summary>
+/// remember, this script does not handle the spawning of the knights when the play button is pressed, this solely names spawnA and spawnB, knight network controller is what spawns Ifisserver
+/// </summary>
 public class SpawnPoints : MonoBehaviour
 {
     public static SpawnPoints Instance;
