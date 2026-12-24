@@ -27,19 +27,29 @@ public class PlayerShoot : NetworkBehaviour
     //nextShotTIme - time.time is the seconds left, then dividing by reloadTime which turns the 0 to 1 into a fraction
     //mathf.Clamp01 keeps our number positive, never letting it flip or turn to the negatives
     public float ReloadProgress => Mathf.Clamp01(1f - (nextShotTime - Time.time) / reloadTime);
+    //adding a shared variable so that it may be, well, shared between client and host
+    private readonly NetworkVariable<bool> reloadingShared = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner);
+
 
     public override void OnNetworkSpawn()
     {
+        //this is just grabing the sprite renderer and any children attatched to it for the weapon
+        gunRenderer = gun.GetComponentInChildren<SpriteRenderer>();
+        //moved gun renderer out of ifIsOwner ^^^
         if (IsOwner)
         {
             mainCamera = Camera.main;
-            //this is just grabing the sprite renderer and any children attatched to it for the weapon
-            gunRenderer = gun.GetComponentInChildren<SpriteRenderer>();
         }
     }
 
     private void Update()
     {
+        //moved out of IsOwner so it runs for every knight that is on screen
+        UpdateReloadViual();
+
         // IsOwner again is to make sure the correct player shoots their gun
         if (!IsOwner) return;
 
@@ -54,9 +64,12 @@ public class PlayerShoot : NetworkBehaviour
             Debug.Log("PlayerShoot fired at " + Time.time + " | reload time = " + reloadTime);
             //requesting shot from host, as well as pulling barrel position
             ShootServerRpc(bulletSpawnPoint.position, bulletSpawnPoint.rotation);
+                    }
+        //tell everything when a reload is happening, host and client, im worried about network packages 
+        if(reloadingShared.Value != IsReloading)
+        {
+            reloadingShared.Value = IsReloading;
         }
-
-        UpdateReloadViual();
 
      }
 
@@ -87,7 +100,8 @@ public class PlayerShoot : NetworkBehaviour
         if (gunRenderer == null) return;
         //this is taking place of animation for now, it makes the gun opaque so there is a visual que right now
         Color c = gunRenderer.color;
-        c.a = IsReloading ? 0.45f : 1f;
+        c.a = reloadingShared.Value ? 0.45f : 1f;
+        //changed line 103 to a shared value instead of private or client vs hsot only 
         gunRenderer.color = c;
      }
 
