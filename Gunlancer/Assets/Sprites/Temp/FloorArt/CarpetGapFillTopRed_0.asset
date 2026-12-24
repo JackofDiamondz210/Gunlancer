@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1b9d5f5ad0df4c6a89f667dfc71dadd3, type: 3}
-  m_Name: floor_tile_b_0
+  m_Name: CarpetGapFillTopRed_0
   m_EditorClassIdentifier: Unity.2D.Tilemap.Runtime::Unity.Tilemaps.EntityIdTile
-  m_Sprite: {fileID: -1102833706087138371, guid: 1ca0e82b793962f4b953e1f8f43cf093, type: 3}
+  m_Sprite: {fileID: 4866596578337661702, guid: d1fcdb9b05a2e904baf88a5ba9d9c17a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
