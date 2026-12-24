@@ -334,6 +334,7 @@ MonoBehaviour:
   bulletSpawnPoint: {fileID: 8637528895015388782}
   aimPivot: {fileID: 1212082172393095156}
   gun: {fileID: 7654760288883235152}
+  reloadTime: 1.8
 --- !u!1 &6832177028787527220
 GameObject:
   m_ObjectHideFlags: 0
