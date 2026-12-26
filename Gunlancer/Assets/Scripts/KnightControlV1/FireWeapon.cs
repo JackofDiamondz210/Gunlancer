@@ -13,6 +13,7 @@ public class PlayerShoot : NetworkBehaviour
     [Header("GunLance")]
     // float variable so we can adjust the reload timing, slower or faster in the inspector 
     [SerializeField] private float reloadTime = 1.0f;
+    private KnightHealth KnightHealth;
 
     private Camera mainCamera;
     // this can be replaced or made into tandem with animation later
@@ -39,6 +40,7 @@ public class PlayerShoot : NetworkBehaviour
         //this is just grabing the sprite renderer and any children attatched to it for the weapon
         gunRenderer = gun.GetComponentInChildren<SpriteRenderer>();
         //moved gun renderer out of ifIsOwner ^^^
+        KnightHealth = GetComponent<KnightHealth>();
         if (IsOwner)
         {
             mainCamera = Camera.main;
@@ -54,10 +56,10 @@ public class PlayerShoot : NetworkBehaviour
         if (!IsOwner) return;
 
         AimAtMouse();
-
+        bool canFire = KnightHealth == null || !KnightHealth.IsDown.Value;
         bool firePressed = Mouse.current.leftButton.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame;
         //the if statement prevents from firing in the reload, it reads as "fire was pressed AND we are not reloading" then allows a fire, if reloading nothing returns
-        if (firePressed && !IsReloading)
+        if (firePressed && !IsReloading && canFire)
         {
             //line 53 adds the stopwatch, it was fired at this time, reload started at this time
             nextShotTime = Time.time + reloadTime;
@@ -112,6 +114,7 @@ public class PlayerShoot : NetworkBehaviour
     //but the margin is crucial since the network messages do not arrive at the same time every time, so if it was constantly not recieving in time, the shot would dissapear
     private void ShootServerRpc(Vector3 spawnPosition, Quaternion spawnRotation, ServerRpcParams rpcParams = default)
     {
+      if(KnightHealth != null && KnightHealth.IsDown.Value) return;
         // spawn on host server and relay info to the others 
         GameObject bullet = Instantiate(bulletPrefab, bulletSpawnPoint.position, gun.transform.rotation);
         bullet.GetComponent<NetworkObject>().SpawnWithOwnership(rpcParams.Receive.SenderClientId, true);

@@ -27,7 +27,8 @@ public class NetworkKnight : NetworkBehaviour
     public KeyCode right = KeyCode.D;
 
     public float moveSpeed = 3.5f;
-    public bool isDown;
+    private KnightHealth knightHealth;
+    public bool isDown => knightHealth != null && knightHealth.IsDown.Value;
 
     public Sprite blueSprite;
     public Sprite redSprite;

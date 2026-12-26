@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 6390361545266393021}
   - component: {fileID: -6506041907047232176}
   - component: {fileID: 7523666667426277830}
+  - component: {fileID: 6683173863979043159}
   m_Layer: 6
   m_Name: Knight
   m_TagString: Untagged
@@ -299,8 +300,7 @@ MonoBehaviour:
   down: 115
   left: 97
   right: 100
-  moveSpeed: 3.5
-  isDown: 0
+  moveSpeed: 2
   blueSprite: {fileID: -6201873047946169061, guid: 3f6cff8ac83e5ac4e8ee5a5dd9f14553, type: 3}
   redSprite: {fileID: -6713571235620993989, guid: 4d9a5bd76acbd7e41b45f947715e4b26, type: 3}
 --- !u!114 &-6506041907047232176
@@ -335,6 +335,30 @@ MonoBehaviour:
   aimPivot: {fileID: 1212082172393095156}
   gun: {fileID: 7654760288883235152}
   reloadTime: 1.8
+--- !u!114 &6683173863979043159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3915226559419037651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3c492bc243444740b0b0e8027db2e31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KnightHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHealth: 100
+  CurrentHealth:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
+  IsDown:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!1 &6832177028787527220
 GameObject:
   m_ObjectHideFlags: 0

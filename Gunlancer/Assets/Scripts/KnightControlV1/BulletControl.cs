@@ -5,6 +5,7 @@ public class NetworkBullet : NetworkBehaviour
 {
     [SerializeField] private float speed = 15f;
     [SerializeField] private float lifetime = 3f;
+    [SerializeField] private float damage = 25f;
 
     private Rigidbody2D rb;
     private bool hasHit;
@@ -38,6 +39,12 @@ public class NetworkBullet : NetworkBehaviour
         // this allows ignoring the hitbox of the player who fired the bullet so they can avoid self damage/collision
         NetworkObject hitObject = other.GetComponentInParent<NetworkObject>();
         if (hitObject != null && hitObject.OwnerClientId == OwnerClientId) return;
+
+        KnightHealth targetHealth = other.GetComponentInParent<KnightHealth>();
+        if (targetHealth != null)
+        {
+            targetHealth.TakeDamage(damage);
+        }
 
         hasHit = true;
         DespawnBullet();
