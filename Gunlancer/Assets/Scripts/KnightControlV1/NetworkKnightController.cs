@@ -48,6 +48,7 @@ public class NetworkKnight : NetworkBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        knightHealth = GetComponent<KnightHealth>();
     }
 
     public override void OnNetworkSpawn()
@@ -88,6 +89,8 @@ public class NetworkKnight : NetworkBehaviour
         if (Input.GetKey(up)) y += 0.5f;
         if (Input.GetKey(down)) y -= 0.5f;
         Vector2 input = new Vector2(x, y).normalized;
+        input.y *= 0.5f;
+        if (isDown) input = Vector2.zero;
 
         // only sending code if key changes are detected, I hold w for a few seconds it only changes the message when w is RELEASED, reduce bandwith usage
         if (input != lastSentInput)
