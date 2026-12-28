@@ -1,5 +1,9 @@
+using NUnit.Framework.Constraints;
+using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Player 2 presses a key, lets say W
@@ -13,7 +17,7 @@ using UnityEngine;
 
 
 
- //require rigid body makes it so unity forces there to be a rigidbody to exist, now we cant delete it on accident as it wont compile
+//require rigid body makes it so unity forces there to be a rigidbody to exist, now we cant delete it on accident as it wont compile
 
 [RequireComponent(typeof(Rigidbody2D))]
 // using networkbehavior instead of the normal mono for single player, this lets the game know who owns the object, send messages across network
@@ -26,11 +30,14 @@ public class NetworkKnight : NetworkBehaviour
     public KeyCode left = KeyCode.A;
     public KeyCode right = KeyCode.D;
 
-    public float moveSpeed = 3.5f;
-    public bool isDown;
+    [SerializeField] public float moveSpeed;
+    [SerializeField] public bool isDown;
 
-    public Sprite blueSprite;
-    public Sprite redSprite;
+    [SerializeField] public Sprite blueSprite;
+    [SerializeField] public Sprite redSprite;
+
+    [SerializeField] private CinemachineCamera cCam;
+    [SerializeField] private AudioListener listener;
 
     /*
      * serverInput on vectors is the last direction that the host told the sprite to move, basically reads player input
@@ -42,6 +49,7 @@ public class NetworkKnight : NetworkBehaviour
     Rigidbody2D rb;
     Vector2 serverInput;
     Vector2 lastSentInput;
+
 
     // grabbing the rigidbody 2D
     void Awake()
@@ -70,12 +78,23 @@ public class NetworkKnight : NetworkBehaviour
             rb.linearVelocity = Vector2.zero;
             Debug.Log("Knight " + OwnerClientId + " starts at " + start);
         }
+
+        if (IsOwner)
+        {
+            listener.enabled = true;
+            cCam.Priority = 1;
+        }
+        else
+        {
+            cCam.Priority = 0;
+        }
     }
-    /* 
-     * this chunk below is now movement communication,
-     * IsOwner just confirms who is who so host and joiner inputs are not confused,
-     * return is used as a hard stop to prevent one player from moving both as you cant be the owner of both knights due to the ID codes
-    */
+
+    /// <summary>
+    /// this chunk below is now movement communication,
+    /// IsOwner just confirms who is who so host and joiner inputs are not confused,
+    /// return is used as a hard stop to prevent one player from moving both as you cant be the owner of both knights due to the ID codes
+    /// </summary>
     void Update()
     {
         if (!IsOwner) return;
@@ -103,9 +122,10 @@ public class NetworkKnight : NetworkBehaviour
         serverInput = input;
     }
 
-    /* Changed the code so that the input key codes in update control the 1:2 ratio movement 
-     * that gives it the 2:1 iso view, then multiplies by speed and gives it to the rigidbody
-     */
+    /// <summary>
+    /// Changed the code so that the input key codes in update control the 1:2 ratio movement 
+    /// that gives it the 2:1 iso view, then multiplies by speed and gives it to the rigidbody
+    /// </summary>
     void FixedUpdate()
     {
         if (!IsServer) return;
