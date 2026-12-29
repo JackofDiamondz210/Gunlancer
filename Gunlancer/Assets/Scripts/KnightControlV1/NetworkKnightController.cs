@@ -36,8 +36,10 @@ public class NetworkKnight : NetworkBehaviour
     [SerializeField] public Sprite blueSprite;
     [SerializeField] public Sprite redSprite;
 
-    [SerializeField] private CinemachineCamera cCam;
-    [SerializeField] private AudioListener listener;
+    [SerializeField] private float weight = 0f;
+    [SerializeField] private float radius = 2f;
+
+    private CinemachineTargetGroup targetGroup;
 
     /*
      * serverInput on vectors is the last direction that the host told the sprite to move, basically reads player input
@@ -57,6 +59,7 @@ public class NetworkKnight : NetworkBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
+    [System.Obsolete]
     public override void OnNetworkSpawn()
     {
         // this is making it so the main server is the one that runs the actual physics and others are simply recieving, that is what IsServer means. Kinematic prevents the server and networktransform for fighting over postition of the player
@@ -79,15 +82,27 @@ public class NetworkKnight : NetworkBehaviour
             Debug.Log("Knight " + OwnerClientId + " starts at " + start);
         }
 
-        if (IsOwner)
+        base.OnNetworkSpawn();
+
+        // Find the scene's Target Group and add this spawned player
+        targetGroup = FindFirstObjectByType<CinemachineTargetGroup>();
+
+        if (targetGroup != null && targetGroup.FindMember(transform) == -1)
         {
-            listener.enabled = true;
-            cCam.Priority = 1;
+            targetGroup.AddMember(transform, weight, radius);
         }
-        else
+
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        // Cleanly remove the player when they disconnect or despawn
+        if (targetGroup != null)
         {
-            cCam.Priority = 0;
+            targetGroup.RemoveMember(transform);
         }
+
+        base.OnNetworkDespawn();
     }
 
     /// <summary>

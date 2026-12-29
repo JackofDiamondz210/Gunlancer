@@ -1,9 +1,15 @@
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-//line 5 through ~21 is all basic identification and movement to track the mouse
+
 public class PlayerAimandShoot : NetworkBehaviour
 {
+
+    /// <summary>
+    /// basic identification and movement to track the mouse
+    /// </summary>
+
+
     [SerializeField] private GameObject gun;
 
     private readonly NetworkVariable<float> aimAngle = new NetworkVariable<float>(
